@@ -1,0 +1,34 @@
+name: Availability probe
+
+# Every 5 minutes (GitHub's shortest schedule; runs can start late or occasionally be skipped
+# under load, which the monitoring service's grace period absorbs). Manual runs for testing.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+# No access to the repository or anything else on GitHub: the probe only needs its secrets.
+permissions: {}
+
+# Never two probes at once: a new run waits for the running one (and replaces any queued one).
+concurrency:
+  group: availability-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Probe and report
+        # Secrets are passed as environment variables (masked by GitHub) and never echoed.
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          HEALTH_URL: ${{ secrets.HEALTH_URL }}
+          HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
+          REPORT_URL: ${{ secrets.REPORT_URL }}
+          REPORT_FAIL_URL: ${{ secrets.REPORT_FAIL_URL }}
+        run: node probe.mjs
