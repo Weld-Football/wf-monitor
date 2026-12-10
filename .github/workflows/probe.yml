@@ -1,10 +1,10 @@
 name: Availability probe
 
-# Every 5 minutes (GitHub's shortest schedule; runs can start late or occasionally be skipped
+# Every 5 minutes, away from the busy start of the hour (GitHub's shortest schedule; runs can start late or occasionally be skipped
 # under load, which the monitoring service's grace period absorbs). Manual runs for testing.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"
   workflow_dispatch:
 
 # No access to the repository or anything else on GitHub: the probe only needs its secrets.
