@@ -88,7 +88,8 @@ export async function run(env, { fetchImpl = fetch, sleep = (ms) => new Promise(
     result = await probeOnce(config, fetchImpl);
   }
   const text = summary(result);
-  log(text);
+  // Actions logs of a public repository are public: say only whether all is well. The detail goes to the private report.
+  log(result.healthy ? "ok" : "problem");
   const target = result.healthy ? config.REPORT_URL : config.REPORT_FAIL_URL;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {

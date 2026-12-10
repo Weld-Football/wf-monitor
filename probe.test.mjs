@@ -109,3 +109,12 @@ test("unknown values from the health check are shown as unknown", async () => {
   assert.equal(r.healthy, false);
   assert.match(summary(r), /database: unknown/);
 });
+
+test("the public log says only ok or problem; the detail goes only to the private report", async () => {
+  const printed = [];
+  const f = fake({ health: () => json(200, { status: "WF_HEALTH_DOWN", database: "down", bot: "ok", jobs: "ok" }) });
+  await run(env, { sleep: async () => {}, log: (t) => printed.push(t), fetchImpl: f.fetchImpl });
+  assert.equal(printed[0], "problem");
+  assert.equal(printed.join("\n").includes("database"), false);
+  assert.ok(f.reports.at(-1).body.includes("database: down"));
+});
